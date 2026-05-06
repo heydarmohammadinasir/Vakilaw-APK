@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<mopup:PopupPage
+    x:Class="Vakilaw.Views.Popups.SubscriptionPopup"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:mopup="clr-namespace:Mopups.Pages;assembly=Mopups"
+    xmlns:converters="clr-namespace:Vakilaw.Converters"
+    BackgroundColor="#80000000" FlowDirection="RightToLeft">
+
+    <mopup:PopupPage.Resources>
+        <ResourceDictionary>
+            <converters:InverseBoolConverter x:Key="InverseBoolConverter"/>
+        </ResourceDictionary>
+    </mopup:PopupPage.Resources>
+
+    <mopup:PopupPage.Content>
+        <Border
+            Padding="20"
+            StrokeShape="RoundRectangle 12"
+            BackgroundColor="#1b263b"
+            HorizontalOptions="Center"
+            VerticalOptions="Center"
+            WidthRequest="340">
+
+            <VerticalStackLayout Spacing="15">
+
+                <!-- عنوان -->
+                <Label Text="اعتبار لایسنس شما به پایان رسیده است" FontAttributes="Bold" FontSize="16" HorizontalOptions="Center" TextColor="Red"/>
+                <Border StrokeThickness="2" StrokeShape="RoundRectangle 5" Stroke="White">
+                    <HorizontalStackLayout>
+                        <Label Text="راهنمایی فعالسازی لایسنس:" FontAttributes="Bold" FontSize="14" HorizontalOptions="Center" TextColor="White" Padding="10,5,35,0"/>
+                        <Button Text="راهنمایی" Command="{Binding ActiveLicenseTutorialCommand}" BackgroundColor="Transparent" TextColor="Gold" FontSize="16" FontAttributes="Bold" Margin="0,-12,0,0" Padding="5,10,0,0"/>
+                    </HorizontalStackLayout>
+                </Border>
+               
+              
+                <!-- وضعیت Trial -->
+                <StackLayout IsVisible="{Binding IsTrialActive}">
+                    <Label Text="Trial فعال است تا:" FontAttributes="Bold" TextColor="White"/>
+                    <Label Text="{Binding TrialEndDate, StringFormat='{}{0:yyyy/MM/dd}'}" TextColor="Lime"/>
+                </StackLayout>
+
+                <!-- نمایش DeviceId -->
+                <Border BackgroundColor="#1a1a1a" Padding="10" StrokeShape="RoundRectangle 8">
+                    <VerticalStackLayout>
+                        <Label Text="کلید دستگاه شما:" FontAttributes="Bold" TextColor="Gold"/>
+                        <Label Text="{Binding DeviceId}" HorizontalTextAlignment="Center" FontSize="12" TextColor="White" LineBreakMode="CharacterWrap"/>
+                        <Button Text="📋 کپی"  Margin="5"
+                                Command="{Binding CopyDeviceIdCommand}" 
+                                BackgroundColor="#444" 
+                                TextColor="White"
+                                CornerRadius="8"
+                                FontSize="12"/>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- نمایش خطا / پیام -->
+                <Label Text="{Binding ErrorMessage}" 
+                       TextColor="Red" 
+                       IsVisible="{Binding ErrorMessage, Converter={StaticResource StringNotNullOrEmptyConverter}}"
+                       HorizontalOptions="Center"
+                       FontAttributes="Bold"/>
+
+                <Border StrokeShape="RoundRectangle 5" StrokeThickness="3" Stroke="GhostWhite">
+                    <!-- ورودی لایسنس -->
+                    <Editor Placeholder="کلید لایسنس را اینجا وارد کنید"
+                    HeightRequest="100"
+                    AutoSize="TextChanges"
+                    Text="{Binding LicenseKey}"
+                    MaxLength="2000"
+                    IsEnabled="{Binding IsProcessing, Converter={StaticResource InverseBoolConverter}}"
+                    BackgroundColor="White"
+                    TextColor="Black"/>
+                </Border>
+               
+
+                <!-- Picker اشتراک (فقط برای راهنما) -->
+                <Picker Title="نوع اشتراک برای خرید (راهنما)"
+                        ItemsSource="{Binding SubscriptionOptions}"
+                        SelectedItem="{Binding SelectedSubscription}"
+                        IsEnabled="{Binding IsProcessing, Converter={StaticResource InverseBoolConverter}}"/>
+
+                <!-- Activity Indicator -->
+                <ActivityIndicator IsRunning="{Binding IsProcessing}" 
+                                   IsVisible="{Binding IsProcessing}" 
+                                   HorizontalOptions="Center"/>
+
+                <!-- دکمه فعالسازی -->
+                <Button Text="فعالسازی"
+                        Command="{Binding ActivateLicenseCommand}"
+                        IsEnabled="{Binding IsProcessing, Converter={StaticResource InverseBoolConverter}}"
+                        BackgroundColor="ForestGreen" TextColor="White" CornerRadius="8"/>
+
+                <Button Text="انصراف"
+                        Command="{Binding ClosePopupCommand}"
+                        IsEnabled="{Binding IsProcessing, Converter={StaticResource InverseBoolConverter}}"
+                        BackgroundColor="LightGray" CornerRadius="8"/>
+
+            </VerticalStackLayout>
+        </Border>
+    </mopup:PopupPage.Content>
+</mopup:PopupPage>
